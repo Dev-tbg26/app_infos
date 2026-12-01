@@ -21,7 +21,7 @@
 </head>
 <body class="bg-studio-bg text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 min-h-screen flex flex-col">
 
-  <!-- Barra de Navegación Superior -->
+  <!-- Barra de Navegación Superior (Sin franja corporativa en la esquina derecha) -->
   <header class="border-b border-studio-border bg-studio-panel/95 backdrop-blur-md sticky top-0 z-30">
     <div class="max-w-[1800px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
@@ -31,49 +31,67 @@
           <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">29 Estilos Visuales</span>
         </div>
       </div>
-
-      <div class="hidden sm:flex items-center gap-2.5">
-        <span class="text-[11px] text-slate-400">Franja Corporativa Integrada:</span>
-        <button type="button" id="btn-preview-corporate-banner" title="Ver franja corporativa oficial (picks.jpg)"
-          class="bg-white px-2.5 py-1 rounded-lg border border-slate-300 hover:ring-2 hover:ring-cyan-400 transition flex items-center">
-          <img src="assets/img_empresa/picks.jpg" alt="Logos Corporativos" class="h-5 w-auto object-contain" />
-        </button>
-      </div>
     </div>
   </header>
 
   <!-- Área de Trabajo en 3 Columnas -->
   <main class="flex-1 max-w-[1800px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-0">
 
-    <!-- COLUMNA 1 (IZQUIERDA): Control de Contenido y Posición del Banner Corporativo -->
+    <!-- COLUMNA 1 (IZQUIERDA): Control de Contenido, Síntesis, Autoría y Franja Corporativa -->
     <section aria-label="Control de contenido" class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-studio-border bg-studio-panel p-4 sm:p-5 flex flex-col gap-3.5 lg:h-[calc(100vh-3.5rem)] lg:sticky lg:top-14 overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <h2 class="text-sm font-bold text-white tracking-wide flex items-center gap-2">
           <i data-lucide="sliders-horizontal" class="w-4 h-4 text-cyan-400"></i>
           Contenido de la Info
         </h2>
+        <span id="density-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+          Óptimo
+        </span>
       </div>
 
       <div class="space-y-3">
         <div>
           <label for="input-title" class="block text-xs font-medium text-slate-300 mb-1">Título Principal *</label>
           <input id="input-title" type="text" value="¿La IA nos va a reemplazar a todos?" placeholder="Escribe el titular de tu infografía..."
-            class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
+            class="w-full px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
         </div>
 
         <div>
           <label for="input-subtitle" class="block text-xs font-medium text-slate-300 mb-1">Subtítulo / Bajada</label>
           <input id="input-subtitle" type="text" value="Mismas preocupaciones, distinto contexto tecnológico" placeholder="Subtítulo opcional..."
-            class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
+            class="w-full px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
         </div>
 
+        <!-- Información + Herramienta Sintetizadora Anti-Saturación -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-1.5">
+            <label for="input-content" class="block text-xs font-medium text-slate-300">Información / Contenido *</label>
+            <div class="flex items-center gap-1">
+              <button type="button" id="btn-undo-synthesize" class="hidden px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-medium border border-slate-700 transition" title="Volver al texto original antes de sintetizar">
+                Deshacer
+              </button>
+              <button type="button" id="btn-synthesize-content" class="px-2 py-0.5 rounded-md bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 text-[10px] font-semibold flex items-center gap-1 transition" title="Resume textos largos en puntos breves para que la infografía no se vea saturada">
+                <i data-lucide="wand-sparkles" class="w-3 h-3 text-purple-300"></i>
+                <span>Sintetizar Texto</span>
+              </button>
+            </div>
+          </div>
+
+          <textarea id="input-content" rows="5" placeholder="Pega tu texto o puntos clave. Si es muy extenso, pulsa 'Sintetizar Texto' para evitar saturación..."
+            class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition leading-relaxed">1. Pánico inicial: Creer que la IA sustituirá el criterio humano de inmediato.
+2. Realidad empresarial: Sistemas legacy y procesos complejos aún requieren ingeniería real.
+3. Automatización inteligente: Autoservicio para liberar tiempo operativo crítico.
+4. Verdadero diferencial: Dominar la IA con criterio multiplica tu impacto.</textarea>
+        </div>
+
+        <!-- Campo de Autoría del Usuario -->
         <div>
-          <label for="input-content" class="block text-xs font-medium text-slate-300 mb-1">Información / Contenido *</label>
-          <textarea id="input-content" rows="6" placeholder="Escribe la información, pasos o ideas que quieres mostrar en la infografía..."
-            class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition leading-relaxed">1. El pánico inicial: Creer que la IA sustituirá por completo el criterio humano de un día para otro.
-2. La realidad empresarial: Sistemas legacy (Windows 98, AS400) y procesos manuales que aún requieren ingeniería real.
-3. Automatización inteligente: Golden Paths y autoservicio para liberar tiempo operativo.
-4. El verdadero diferencial: Quien domina la IA con criterio multiplica su impacto.</textarea>
+          <label for="input-author" class="block text-xs font-medium text-slate-300 mb-1 flex items-center gap-1.5">
+            <i data-lucide="user-pen" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span>Autoría / Elaborado por</span>
+          </label>
+          <input id="input-author" type="text" placeholder="Ej: Víctor Ojeda • Desarrollo de Software"
+            class="w-full px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -96,7 +114,7 @@
           </div>
         </div>
 
-        <!-- Franja Corporativa Fija (assets/img_empresa/picks.jpg) -->
+        <!-- Franja Corporativa Fija (assets/img_empresa/picks.jpg) + Descarga Directa -->
         <div class="p-3 rounded-xl bg-studio-bg border border-cyan-500/30 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -109,7 +127,7 @@
           </div>
 
           <p class="text-[11px] text-slate-400 leading-snug">
-            La imagen institucional (<code class="text-cyan-300">picks.jpg</code>) se incluye siempre en todas las infografías. Elige su posición:
+            Se adaptará estéticamente al estilo elegido. Selecciona su ubicación y descárgala para adjuntarla:
           </p>
 
           <!-- Selector Superior vs Inferior -->
@@ -128,6 +146,13 @@
 
           <!-- Previsualización de posición (Arriba vs Abajo) -->
           <div id="banner-layout-preview" class="rounded-lg border border-studio-border overflow-hidden"></div>
+
+          <!-- Botón de Descarga de la Franja Corporativa dentro de esta sección -->
+          <button type="button" id="btn-download-corporate-banner"
+            class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 hover:text-cyan-200 text-[11px] font-semibold border border-cyan-500/30 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Descargar Franja Corporativa (picks.jpg)</span>
+          </button>
         </div>
       </div>
 
@@ -176,14 +201,14 @@
         </button>
       </div>
 
-      <!-- Caja Inferior: Enlaces Directos a los Distintos Modelos de IA -->
+      <!-- Caja Inferior: Enlaces Directos Nativos a los Modelos de IA -->
       <div class="flex-1 bg-studio-panel border border-studio-border rounded-2xl p-3.5 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <i data-lucide="external-link" class="w-4 h-4 text-purple-400"></i>
             <div>
-              <h3 class="text-xs sm:text-sm font-bold text-white">Generar Infografía en Modelos de IA</h3>
-              <p class="text-[11px] text-slate-400">Haz clic en tu IA preferida para abrirla con el Prompt cargado o copiado</p>
+              <h3 class="text-xs sm:text-sm font-bold text-white">Generar Infografía en tu IA Logueada</h3>
+              <p class="text-[11px] text-slate-400">Al hacer clic se copia tu Prompt automáticamente y se abre tu cuenta activa</p>
             </div>
           </div>
         </div>
@@ -244,6 +269,7 @@
   <script src="js/data/stylesCatalog.js" defer></script>
   <script src="js/data/aiModels.js" defer></script>
   <script src="js/state/store.js" defer></script>
+  <script src="js/services/contentSynthesizer.js" defer></script>
   <script src="js/services/promptBuilder.js" defer></script>
   <script src="js/services/fileUtils.js" defer></script>
   <script src="js/ui/renderer.js" defer></script>

@@ -1,58 +1,77 @@
 /**
  * Controlador Principal de la Aplicación (Entry Point).
- * Conecta eventos delegados del DOM con el Store, PromptBuilder y UI.
+ * Conecta eventos delegados del DOM con el Store, ContentSynthesizer, PromptBuilder y UI.
  * @namespace InfoStudio.Main
  */
 (function (App) {
   'use strict';
+
+  const AUTHOR_STORAGE_KEY = 'infostudio_saved_author';
+  let previousDraftBackup = null;
 
   function readFormValues() {
     return {
       title: document.getElementById('input-title')?.value || '',
       subtitle: document.getElementById('input-subtitle')?.value || '',
       content: document.getElementById('input-content')?.value || '',
+      author: document.getElementById('input-author')?.value || '',
       ratio: document.getElementById('input-ratio')?.value || '1:1',
       lang: document.getElementById('input-lang')?.value || 'Español',
     };
   }
 
-  function refreshPrompt() {
-    App.UI.updatePromptViewer(App.Store.getState(), readFormValues());
+  function refreshAllOutputs() {
+    const formValues = readFormValues();
+    App.UI.updateDensityIndicator(formValues.title, formValues.content);
+    App.UI.updatePromptViewer(App.Store.getState(), formValues);
   }
 
-  async function copyCurrentMasterPrompt(customMessage) {
+  function copyCurrentMasterPrompt(customMessage) {
     const prompt = App.PromptBuilder.buildMasterPrompt(readFormValues(), App.Store.getState());
-    await App.FileUtils.copyToClipboard(prompt);
+    App.FileUtils.copyToClipboard(prompt);
     App.UI.showToast(customMessage || 'Prompt Maestro copiado al portapapeles');
-    return prompt;
   }
 
-  async function handleOpenAiModel(modelId) {
-    const model = App.Data.AI_MODELS.find((m) => m.id === modelId);
-    if (!model) return;
+  function handleSynthesizeContent() {
+    const titleEl = document.getElementById('input-title');
+    const subtitleEl = document.getElementById('input-subtitle');
+    const contentEl = document.getElementById('input-content');
+    const undoBtn = document.getElementById('btn-undo-synthesize');
 
-    const prompt = App.PromptBuilder.buildMasterPrompt(readFormValues(), App.Store.getState());
-
-    // Siempre copiamos también al portapapeles como respaldo inmediato
-    await App.FileUtils.copyToClipboard(prompt);
-
-    let targetUrl = model.baseUrl;
-    if (model.supportsQueryPrefill && model.queryParam) {
-      const encoded = encodeURIComponent(prompt);
-      // Respetar límites seguros de longitud de URL en navegadores (~6500 caracteres)
-      if (encoded.length <= 6500) {
-        const separator = model.baseUrl.includes('?') ? '&' : '?';
-        targetUrl = `${model.baseUrl}${separator}${model.queryParam}=${encoded}`;
-      }
+    if (!contentEl.value.trim()) {
+      App.UI.showToast('Escribe o pega primero la información para sintetizarla');
+      return;
     }
 
-    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    // Guardar respaldo para poder deshacer con un clic
+    previousDraftBackup = {
+      title: titleEl.value,
+      subtitle: subtitleEl.value,
+      content: contentEl.value,
+    };
 
-    if (model.supportsQueryPrefill) {
-      App.UI.showToast(`Abriendo ${model.name} con el Prompt ya cargado`);
-    } else {
-      App.UI.showToast(`Prompt copiado. Pégalo con Ctrl+V en ${model.name}`);
+    const result = App.ContentSynthesizer.synthesizeInfographicContent(previousDraftBackup);
+    titleEl.value = result.title;
+    subtitleEl.value = result.subtitle;
+    contentEl.value = result.content;
+
+    if (undoBtn) {
+      undoBtn.classList.remove('hidden');
     }
+
+    refreshAllOutputs();
+    App.UI.showToast('Información sintetizada y optimizada contra saturación');
+  }
+
+  function handleUndoSynthesize() {
+    if (!previousDraftBackup) return;
+    document.getElementById('input-title').value = previousDraftBackup.title;
+    document.getElementById('input-subtitle').value = previousDraftBackup.subtitle;
+    document.getElementById('input-content').value = previousDraftBackup.content;
+    previousDraftBackup = null;
+    document.getElementById('btn-undo-synthesize')?.classList.add('hidden');
+    refreshAllOutputs();
+    App.UI.showToast('Texto original restaurado');
   }
 
   function bindEventListeners() {
@@ -89,44 +108,56 @@
       App.UI.updateActiveStyleCard(updatedStyle);
       App.UI.updateBannerPositionUI(state);
       App.UI.renderStylesGrid(state);
-      refreshPrompt();
+      refreshAllOutputs();
     });
 
-    // 3. Ubicación de la Franja Corporativa (picks.jpg): Superior vs Inferior
+    // 3. Ubicación y descarga de la Franja Corporativa Fija (picks.jpg)
     document.getElementById('btn-banner-top').addEventListener('click', () => {
       App.Store.setBannerPosition('superior');
       App.UI.updateBannerPositionUI(App.Store.getState());
-      refreshPrompt();
+      refreshAllOutputs();
       App.UI.showToast('Franja corporativa ubicada en la Parte Superior');
     });
 
     document.getElementById('btn-banner-bottom').addEventListener('click', () => {
       App.Store.setBannerPosition('inferior');
       App.UI.updateBannerPositionUI(App.Store.getState());
-      refreshPrompt();
+      refreshAllOutputs();
       App.UI.showToast('Franja corporativa ubicada en la Parte Inferior');
     });
 
-    // Vista ampliada de picks.jpg desde la barra superior
-    document.getElementById('btn-preview-corporate-banner').addEventListener('click', () => {
-      App.UI.openLightbox(
-        'Franja Corporativa Oficial (picks.jpg)',
-        'TribOil • CONEXPET • CONSHORAMA • Turcónagro',
-        App.Data.CORPORATE_BANNER_PATH
-      );
+    document.getElementById('btn-download-corporate-banner').addEventListener('click', () => {
+      App.FileUtils.downloadImageAsset(App.Data.CORPORATE_BANNER_PATH, 'picks.jpg');
+      App.UI.showToast('Descargando franja corporativa picks.jpg');
     });
 
-    // 4. Campos de formulario en vivo
-    ['input-title', 'input-subtitle', 'input-content', 'input-ratio', 'input-lang'].forEach(
-      (id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.addEventListener('input', refreshPrompt);
-        el.addEventListener('change', refreshPrompt);
-      }
-    );
+    // 4. Sintetizador de información anti-saturación
+    document.getElementById('btn-synthesize-content').addEventListener('click', handleSynthesizeContent);
+    document.getElementById('btn-undo-synthesize').addEventListener('click', handleUndoSynthesize);
 
-    // 5. Botones de Copiar Prompt Maestro
+    // 5. Campos de formulario en vivo (incluyendo Autoría persistente)
+    [
+      'input-title',
+      'input-subtitle',
+      'input-content',
+      'input-author',
+      'input-ratio',
+      'input-lang',
+    ].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        if (id === 'input-author') {
+          try {
+            localStorage.setItem(AUTHOR_STORAGE_KEY, el.value);
+          } catch (_err) {}
+        }
+        refreshAllOutputs();
+      });
+      el.addEventListener('change', refreshAllOutputs);
+    });
+
+    // 6. Botones de Copiar Prompt Maestro
     document.getElementById('btn-copy-center').addEventListener('click', () => {
       copyCurrentMasterPrompt('Prompt Maestro copiado al portapapeles');
     });
@@ -135,20 +166,25 @@
       copyCurrentMasterPrompt('Prompt Maestro copiado al portapapeles');
     });
 
-    // 6. Apertura de Modelos de IA con auto-llenado por URL (?q=) + copia al portapapeles
+    // 7. Clic sobre enlaces nativos <a> de modelos de IA:
+    // NO usamos preventDefault(), permitiendo que el navegador abra la pestaña con las cookies
+    // y cuentas ya iniciadas del usuario, mientras copiamos el Prompt de forma síncrona.
     document.getElementById('ai-models-grid').addEventListener('click', (e) => {
-      const card = e.target.closest('[data-ai-model-id]');
-      if (!card) return;
-      handleOpenAiModel(card.getAttribute('data-ai-model-id'));
+      const link = e.target.closest('[data-ai-model-name]');
+      if (!link) return;
+      const modelName = link.getAttribute('data-ai-model-name');
+      copyCurrentMasterPrompt(`Prompt copiado. Pégalo (Ctrl+V) en tu cuenta de ${modelName}`);
     });
 
-    // 7. Limpiar campos y buscador de estilos
+    // 8. Limpiar campos y buscador de estilos
     document.getElementById('btn-clear').addEventListener('click', () => {
       document.getElementById('input-title').value = '';
       document.getElementById('input-subtitle').value = '';
       document.getElementById('input-content').value = '';
-      refreshPrompt();
-      App.UI.showToast('Campos de texto limpiados');
+      previousDraftBackup = null;
+      document.getElementById('btn-undo-synthesize')?.classList.add('hidden');
+      refreshAllOutputs();
+      App.UI.showToast('Campos de contenido limpiados');
     });
 
     document.getElementById('search-styles').addEventListener('input', (e) => {
@@ -156,7 +192,7 @@
       App.UI.renderStylesGrid(App.Store.getState());
     });
 
-    // 8. Modal Lightbox
+    // 9. Modal Lightbox
     document.getElementById('btn-close-lightbox').addEventListener('click', App.UI.closeLightbox);
     document.getElementById('lightbox-modal').addEventListener('click', (e) => {
       if (e.target.id === 'lightbox-modal') App.UI.closeLightbox();
@@ -175,13 +211,22 @@
   }
 
   function init() {
+    // Recuperar autoría guardada previamente para comodidad del usuario
+    try {
+      const savedAuthor = localStorage.getItem(AUTHOR_STORAGE_KEY);
+      const authorEl = document.getElementById('input-author');
+      if (savedAuthor && authorEl) {
+        authorEl.value = savedAuthor;
+      }
+    } catch (_err) {}
+
     const state = App.Store.getState();
     App.UI.updateActiveStyleCard(state.selectedStyle);
     App.UI.updateBannerPositionUI(state);
     App.UI.renderCategoryTabs(state);
     App.UI.renderStylesGrid(state);
     App.UI.renderAiModelsGrid();
-    refreshPrompt();
+    refreshAllOutputs();
     bindEventListeners();
     App.UI.refreshIcons();
   }

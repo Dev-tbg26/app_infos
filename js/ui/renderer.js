@@ -1,8 +1,7 @@
 /**
  * Capa de Presentación (UI Renderer).
- * Renderiza el catálogo de estilos, el Prompt Maestro, la previsualización
- * de posición de la franja corporativa (picks.jpg) y las tarjetas de modelos IA
- * con sus iconos .webp de ./assets/img_logos/.
+ * Renderiza el catálogo de estilos, el indicador de saturación de texto,
+ * la previsualización de la franja corporativa y los enlaces nativos a modelos IA.
  * @namespace InfoStudio.UI
  */
 (function (App) {
@@ -36,7 +35,7 @@
     if (toastTimeout) clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => {
       toast.classList.add('translate-y-20', 'opacity-0');
-    }, 2600);
+    }, 2800);
   }
 
   function renderStyleThumbnail(style) {
@@ -147,13 +146,19 @@
     refreshIcons();
   }
 
+  /**
+   * Renderiza enlaces HTML nativos (<a target="_blank" rel="noopener">) sin noreferrer
+   * ni parámetros forzados que invaliden cookies, para que el navegador utilice
+   * siempre las sesiones activas y logueadas del usuario.
+   */
   function renderAiModelsGrid() {
     const container = document.getElementById('ai-models-grid');
     if (!container) return;
 
     container.innerHTML = App.Data.AI_MODELS.map(
       (model) => `
-      <button type="button" data-ai-model-id="${escapeHtml(model.id)}"
+      <a href="${escapeHtml(model.url)}" target="_blank" rel="noopener"
+        data-ai-model-name="${escapeHtml(model.name)}"
         class="text-left group p-3 rounded-xl bg-gradient-to-br ${escapeHtml(model.accentClass)} border transition-all duration-150 flex flex-col justify-between gap-2 hover:-translate-y-0.5 shadow-sm cursor-pointer">
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-2.5">
@@ -174,11 +179,19 @@
         <p class="text-[11px] text-slate-300/90 leading-snug">
           ${escapeHtml(model.description)}
         </p>
-      </button>
+      </a>
     `
     ).join('');
 
     refreshIcons();
+  }
+
+  function updateDensityIndicator(title, content) {
+    const badge = document.getElementById('density-badge');
+    if (!badge || !App.ContentSynthesizer) return;
+    const info = App.ContentSynthesizer.analyzeDensity(title, content);
+    badge.textContent = info.label;
+    badge.className = `text-[10px] font-mono px-2 py-0.5 rounded-full border transition ${info.badgeClass}`;
   }
 
   function updateBannerPositionUI(state) {
@@ -203,14 +216,19 @@
     }
 
     if (miniMockup) {
+      const p = state.selectedStyle.color_palette;
       const bannerStrip = `
-        <div class="bg-white px-2 py-1 flex items-center justify-center border-cyan-400/50">
+        <div class="px-2 py-1.5 flex flex-col items-center justify-center gap-0.5 bg-white/95">
           <img src="${escapeHtml(App.Data.CORPORATE_BANNER_PATH)}" alt="Banner Corporativo picks.jpg" class="max-h-5 w-auto object-contain" />
+          <span class="text-[9px] font-medium text-slate-600">Se adaptará al estilo: ${escapeHtml(state.selectedStyle.display_name)}</span>
         </div>`;
       const bodyPlaceholder = `
-        <div class="px-2.5 py-2 bg-studio-panel/90 flex items-center justify-between text-[10px] text-slate-400">
-          <span>Cuerpo de la Infografía (${escapeHtml(state.selectedStyle.display_name)})</span>
-          <span class="font-mono text-cyan-400">${isTop ? '↓ Contenido abajo' : '↑ Contenido arriba'}</span>
+        <div class="px-2.5 py-2 bg-studio-panel/90 flex items-center justify-between text-[10px] text-slate-300">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full border border-white/20" style="background:${escapeHtml(p.background)}"></span>
+            <span class="truncate max-w-[160px]">${escapeHtml(state.selectedStyle.display_name)}</span>
+          </span>
+          <span class="font-mono text-cyan-400">${isTop ? '↓ Contenido' : '↑ Contenido'}</span>
         </div>`;
 
       miniMockup.innerHTML = isTop
@@ -256,6 +274,7 @@
     renderCategoryTabs,
     renderStylesGrid,
     renderAiModelsGrid,
+    updateDensityIndicator,
     updateBannerPositionUI,
     updateActiveStyleCard,
     updatePromptViewer,
