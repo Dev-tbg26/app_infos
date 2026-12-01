@@ -1,0 +1,41 @@
+/* ==========================================================================
+   Generador de Infos — Estilos Base y Utilidades Visuales
+   ========================================================================== */
+
+:root {
+  --studio-bg: #080C12;
+  --studio-panel: #0D131D;
+  --studio-card: #131B29;
+  --studio-border: #1E293B;
+  --studio-cyan: #06B6D4;
+  --studio-cyan-bright: #22D3EE;
+  --studio-purple: #7C3AED;
+}
+
+/* Scrollbars personalizados */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--studio-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--studio-border);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Efecto de brillo neón en CTA principal */
+.cyan-glow {
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+}
+
+.cyan-glow:hover {
+  box-shadow: 0 0 28px rgba(34, 211, 238, 0.45);
+}
