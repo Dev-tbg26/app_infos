@@ -1,11 +1,11 @@
 /**
  * Servicio puro de dominio para ensamblar el Prompt Maestro optimizado.
  * Incluye:
- *  1. Reglas estrictas anti-saturación de texto y síntesis ejecutiva escaneable.
- *  2. Integración camaleónica de la franja corporativa (picks.jpg) adaptada al estilo elegido.
- *  3. Crédito de autoría del creador integrado en la estética visual.
- *  4. Reconciliación dinámica de proporción (Aspect Ratio) sin contradicciones.
- *  5. Restricciones negativas para evitar que la IA escriba códigos HEX o etiquetas meta.
+ *  1. Reglas estrictas anti-saturación de texto y carga gráfica equilibrada/rica en iconos por defecto.
+ *  2. Tono de comunicación y Foco / Personaje principal configurable por el usuario.
+ *  3. Integración camaleónica de la franja corporativa (banner_corporativo.jpg) adaptada al estilo elegido.
+ *  4. Crédito de autoría del creador integrado en la estética visual.
+ *  5. Reconciliación dinámica de proporción (Aspect Ratio) y restricciones negativas.
  * @namespace InfoStudio.PromptBuilder
  */
 (function (App) {
@@ -16,6 +16,13 @@
     '16:9': 'Formato panorámico horizontal ancho (16:9), organizando el flujo visual de izquierda a derecha o en columnas amplias sin apilar texto excesivo.',
     '9:16': 'Formato vertical alargado (9:16), estructurando las secciones de arriba hacia abajo en niveles claros y espaciados.',
     '3:4': 'Formato póster editorial vertical (3:4), balanceando cabecera protagonista, cuerpo modular aireado y cierre limpio.',
+  });
+
+  const TONE_GUIDELINES = Object.freeze({
+    'Corporativo / Ejecutivo': 'Lenguaje profesional, claro, directo y orientado a resultados de negocio.',
+    'Didáctico / Explicativo': 'Lenguaje pedagógico, cercano y fácil de entender paso a paso.',
+    'Comercial / Marketing': 'Lenguaje persuasivo, dinámico y enfocado en beneficios clave.',
+    'Humor Tech': 'Lenguaje ingenioso, irónico y relatable sobre situaciones reales de tecnología y oficina.',
   });
 
   function sanitizeStructureForRatio(text) {
@@ -32,6 +39,8 @@
     const subtitle = (formValues.subtitle || '').trim();
     const content = (formValues.content || '').trim() || 'Conceptos clave organizados visualmente';
     const author = (formValues.author || '').trim();
+    const tone = formValues.tone || 'Corporativo / Ejecutivo';
+    const focusSubject = (formValues.focusSubject || '').trim();
     const ratio = formValues.ratio || '1:1';
     const lang = formValues.lang || 'Español';
 
@@ -39,6 +48,7 @@
     const p = s.color_palette;
     const isTopBanner = activeState.bannerPosition === 'superior';
     const ratioGuide = RATIO_GUIDELINES[ratio] || RATIO_GUIDELINES['1:1'];
+    const toneGuide = TONE_GUIDELINES[tone] || TONE_GUIDELINES['Corporativo / Ejecutivo'];
 
     const cleanStructure = sanitizeStructureForRatio(s.layout_and_composition.structure_type);
     const rulesList = s.prompt_injection_rules.map((r) => `- ${r}`).join('\n');
@@ -49,7 +59,11 @@
 
     const corporateBannerSection = `[INTEGRACIÓN CAMALEÓNICA DE LA FRANJA CORPORATIVA — UBICACIÓN: ${bannerLocationLabel}]
 - Ubica obligatoriamente en la ${bannerLocationLabel} la franja institucional con las 4 marcas corporativas en fila horizontal: "TribOil (servicios petroleros)", "CONEXPET (Transporte)", "CONSHORAMA (Tecnología Petrolera)" y "Turcónagro (Nutrición Empática)".
-- Si se adjunta la imagen de referencia "picks.jpg", úsala para respetar fielmente la forma e identidad de los 4 isotipos y nombres, pero NO pegues un recuadro blanco rígido ajeno al diseño: adapta e integra toda la franja corporativa al MISMO ESTILO ARTÍSTICO, textura de fondo, iluminación, trazo y armonía cromática de "${s.display_name}", logrando que luzca dibujada/renderizada de fábrica como parte orgánica de la obra.`;
+- Si se adjunta la imagen de referencia "banner_corporativo.jpg", úsala para respetar fielmente la forma e identidad de los 4 isotipos y nombres, pero NO pegues un recuadro blanco rígido ajeno al diseño: la franja corporativa DEBE adoptar el MISMO ESTILO ARTÍSTICO de las diapositivas/infografía "${s.display_name}" (misma textura de fondo, iluminación, trazo y armonía cromática), logrando que luzca dibujada o renderizada como parte orgánica de la obra.`;
+
+    const focusSection = focusSubject
+      ? `\n[FOCO O PERSONAJE PRINCIPAL]\n- Protagonista o elemento visual central de la escena: "${focusSubject}" (integrado con la técnica artística de "${s.display_name}").\n`
+      : '';
 
     const authorSection = author
       ? `\n[CRÉDITO DE AUTORÍA DE LA INFOGRAFÍA]\n- Incluye de forma elegante, legible y armónica con la tipografía y el estilo "${s.display_name}" la firma de autoría: "Elaborado por: ${author}" (ubicada discretamente cerca del cierre o margen editorial sin competir con el título principal).\n`
@@ -58,20 +72,24 @@
     return `Actúa como un Director de Arte Senior e Infografista Editorial. Diseña una infografía visual de alta resolución con proporción exacta ${ratio}.
 ${ratioGuide}
 
-[REGLA DE ORO ANTI-SATURACIÓN Y SÍNTESIS VISUAL]
+[TONO DE COMUNICACIÓN: ${tone}]
+- ${toneGuide}
+
+[REGLA DE ORO ANTI-SATURACIÓN Y CARGA GRÁFICA EQUILIBRADA]
+- Nivel visual por defecto: Equilibrado y Rico en Iconos y Detalles (prioriza ilustraciones claras, iconos vectoriales expresivos y diagramas limpios sobre bloques densos de texto).
 - PROHIBIDO saturar las tarjetas con párrafos largos o muros de texto diminuto.
 - Sintetiza y destila la información proporcionada en micro-bloques ejecutivos ultra-escaneables:
   • Título principal corto y contundente (máximo 6 a 8 palabras).
   • Encabezado de cada bloque o viñeta: máximo 3 a 5 palabras en negrita.
   • Texto explicativo dentro de cada tarjeta/bocadillo: MÁXIMO 12 a 15 palabras (1 o 2 líneas breves).
-- Deja al menos un 35% de espacio limpio/aire visual y prioriza ilustraciones, iconos y diagramas expresivos sobre el texto largo.
-- Todo el texto visible debe estar 100% en ${lang} con ortografía y tildes impecables (unifica términos técnicos sin mezclar frases rotas en otros idiomas).
+- Deja al menos un 35% de espacio limpio/aire visual.
+- Todo el texto visible debe estar 100% en ${lang} con ortografía y tildes impecables.
 
 [CONTENIDO BASE A SINTETIZAR Y VISUALIZAR]
 - Idea de Título Principal: "${title}"
 ${subtitle ? `- Bajada / Subtítulo: "${subtitle}"\n` : ''}- Puntos e ideas clave a representar visualmente:
 ${content}
-${authorSection}${corporateBannerSection}
+${focusSection}${authorSection}${corporateBannerSection}
 
 [DIRECCIÓN DE ARTE Y ESTILO VISUAL: ${s.display_name}]
 - Concepto estético: ${s.visual_concept}

@@ -8,7 +8,7 @@
 
   App.Data = App.Data || {};
 
-  const CORPORATE_BANNER_PATH = 'assets/img_empresa/picks.jpg';
+  const CORPORATE_BANNER_PATH = 'assets/img_empresa/banner_corporativo.jpg';
 
   const AI_MODELS = Object.freeze([
     {

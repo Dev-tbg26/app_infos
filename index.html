@@ -94,6 +94,30 @@
             class="w-full px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
         </div>
 
+        <!-- Tono de Comunicación + Foco / Personaje Principal -->
+        <div class="grid grid-cols-1 gap-2.5">
+          <div>
+            <label for="input-tone" class="block text-xs font-medium text-slate-300 mb-1 flex items-center gap-1.5">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5 text-purple-400"></i>
+              <span>Tono de Comunicación</span>
+            </label>
+            <select id="input-tone" class="w-full px-2.5 py-1.5 rounded-xl bg-studio-bg border border-studio-border text-xs text-white focus:outline-none focus:border-cyan-400 transition">
+              <option value="Corporativo / Ejecutivo" selected>Corporativo / Ejecutivo</option>
+              <option value="Didáctico / Explicativo">Didáctico / Explicativo</option>
+              <option value="Comercial / Marketing">Comercial / Marketing</option>
+              <option value="Humor Tech">Humor Tech</option>
+            </select>
+          </div>
+          <div>
+            <label for="input-focus" class="block text-xs font-medium text-slate-300 mb-1 flex items-center gap-1.5">
+              <i data-lucide="focus" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>Foco / Personaje Principal (Opcional)</span>
+            </label>
+            <input id="input-focus" type="text" placeholder="Ej: Ingeniero con casco, robot IA, camión..."
+              class="w-full px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label for="input-ratio" class="block text-[11px] font-medium text-slate-300 mb-1">Relación Aspecto</label>
@@ -151,7 +175,7 @@
           <button type="button" id="btn-download-corporate-banner"
             class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 hover:text-cyan-200 text-[11px] font-semibold border border-cyan-500/30 flex items-center justify-center gap-1.5 transition">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>Descargar Franja Corporativa (picks.jpg)</span>
+            <span>Descargar Banner Corporativo</span>
           </button>
         </div>
       </div>

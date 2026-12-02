@@ -219,7 +219,7 @@
       const p = state.selectedStyle.color_palette;
       const bannerStrip = `
         <div class="px-2 py-1.5 flex flex-col items-center justify-center gap-0.5 bg-white/95">
-          <img src="${escapeHtml(App.Data.CORPORATE_BANNER_PATH)}" alt="Banner Corporativo picks.jpg" class="max-h-5 w-auto object-contain" />
+          <img src="${escapeHtml(App.Data.CORPORATE_BANNER_PATH)}" alt="Banner Corporativo" class="max-h-5 w-auto object-contain" />
           <span class="text-[9px] font-medium text-slate-600">Se adaptará al estilo: ${escapeHtml(state.selectedStyle.display_name)}</span>
         </div>`;
       const bodyPlaceholder = `

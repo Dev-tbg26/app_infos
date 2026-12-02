@@ -15,6 +15,8 @@
       subtitle: document.getElementById('input-subtitle')?.value || '',
       content: document.getElementById('input-content')?.value || '',
       author: document.getElementById('input-author')?.value || '',
+      tone: document.getElementById('input-tone')?.value || 'Corporativo / Ejecutivo',
+      focusSubject: document.getElementById('input-focus')?.value || '',
       ratio: document.getElementById('input-ratio')?.value || '1:1',
       lang: document.getElementById('input-lang')?.value || 'Español',
     };
@@ -127,8 +129,8 @@
     });
 
     document.getElementById('btn-download-corporate-banner').addEventListener('click', () => {
-      App.FileUtils.downloadImageAsset(App.Data.CORPORATE_BANNER_PATH, 'picks.jpg');
-      App.UI.showToast('Descargando franja corporativa picks.jpg');
+      App.FileUtils.downloadImageAsset(App.Data.CORPORATE_BANNER_PATH, 'banner_corporativo.jpg');
+      App.UI.showToast('Descargando banner corporativo (banner_corporativo.jpg)');
     });
 
     // 4. Sintetizador de información anti-saturación
@@ -141,6 +143,8 @@
       'input-subtitle',
       'input-content',
       'input-author',
+      'input-tone',
+      'input-focus',
       'input-ratio',
       'input-lang',
     ].forEach((id) => {
@@ -181,6 +185,7 @@
       document.getElementById('input-title').value = '';
       document.getElementById('input-subtitle').value = '';
       document.getElementById('input-content').value = '';
+      document.getElementById('input-focus').value = '';
       previousDraftBackup = null;
       document.getElementById('btn-undo-synthesize')?.classList.add('hidden');
       refreshAllOutputs();
