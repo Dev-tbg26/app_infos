@@ -28,7 +28,7 @@
         <img src="assets/logoDev/dev.png" alt="Logo Software Development" class="w-9 h-9 rounded-lg object-cover border border-cyan-500/40 shadow-lg shadow-cyan-500/20" />
         <div class="flex items-center gap-2.5">
           <h1 class="font-bold text-sm sm:text-base tracking-tight text-white">Generador de Infos — Prompt Studio</h1>
-          <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">29 Estilos Visuales</span>
+          <span id="header-styles-count" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">29 Estilos Visuales</span>
         </div>
       </div>
     </div>
@@ -37,7 +37,7 @@
   <!-- Área de Trabajo en 3 Columnas -->
   <main class="flex-1 max-w-[1800px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-0">
 
-    <!-- COLUMNA 1 (IZQUIERDA): Control de Contenido, Síntesis, Autoría y Franja Corporativa -->
+    <!-- COLUMNA 1 (IZQUIERDA): Formato de Salida, Contenido, Síntesis, Autoría y Franja Corporativa -->
     <section aria-label="Control de contenido" class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-studio-border bg-studio-panel p-4 sm:p-5 flex flex-col gap-3.5 lg:h-[calc(100vh-3.5rem)] lg:sticky lg:top-14 overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <h2 class="text-sm font-bold text-white tracking-wide flex items-center gap-2">
@@ -47,6 +47,54 @@
         <span id="density-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
           Óptimo
         </span>
+      </div>
+
+      <!-- Selector de Modalidad: Infografía Única vs Carrusel Multi-Lámina -->
+      <div class="p-2.5 rounded-xl bg-studio-card border border-studio-border space-y-2.5">
+        <span class="block text-[11px] font-bold text-slate-200 flex items-center gap-1.5">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-purple-400"></i>
+          Formato de Salida
+        </span>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-format-single"
+            class="py-2 px-2.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 flex items-center justify-center gap-1.5 transition shadow-sm">
+            <i data-lucide="file-image" class="w-3.5 h-3.5"></i>
+            <span>1 Infografía</span>
+          </button>
+          <button type="button" id="btn-format-carousel"
+            class="py-2 px-2.5 rounded-xl text-xs font-medium bg-studio-bg text-slate-400 hover:text-white border border-studio-border flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="gallery-horizontal-end" class="w-3.5 h-3.5"></i>
+            <span>Carrusel</span>
+          </button>
+        </div>
+
+        <!-- Opciones exclusivas cuando se elige Carrusel Multi-Lámina -->
+        <div id="carousel-options-box" class="hidden pt-2 border-t border-studio-border space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="select-carousel-count" class="block text-[10px] font-medium text-slate-300 mb-1">Nº de Láminas</label>
+              <select id="select-carousel-count" class="w-full px-2 py-1.5 rounded-lg bg-studio-bg border border-studio-border text-[11px] text-white focus:outline-none focus:border-purple-400 transition">
+                <option value="auto" selected>Auto (según puntos)</option>
+                <option value="3">3 láminas</option>
+                <option value="4">4 láminas</option>
+                <option value="5">5 láminas</option>
+                <option value="6">6 láminas</option>
+                <option value="7">7 láminas</option>
+              </select>
+            </div>
+            <div>
+              <label for="select-carousel-banner-mode" class="block text-[10px] font-medium text-slate-300 mb-1">Banner en Carrusel</label>
+              <select id="select-carousel-banner-mode" class="w-full px-2 py-1.5 rounded-lg bg-studio-bg border border-studio-border text-[11px] text-white focus:outline-none focus:border-purple-400 transition">
+                <option value="edges" selected>Portada y Cierre</option>
+                <option value="all">Todas las láminas</option>
+              </select>
+            </div>
+          </div>
+          <p class="text-[10px] text-purple-200/80 leading-snug">
+            Divide tus puntos en Portada Gancho + Desarrollo limpio (1 idea/lámina) + Cierre con Autoría y continuidad visual.
+          </p>
+        </div>
       </div>
 
       <div class="space-y-3">
@@ -138,7 +186,7 @@
           </div>
         </div>
 
-        <!-- Franja Corporativa Fija (assets/img_empresa/picks.jpg) + Descarga Directa -->
+        <!-- Franja Corporativa Fija (assets/img_empresa/banner_corporativo.jpg) + Descarga Directa -->
         <div class="p-3 rounded-xl bg-studio-bg border border-cyan-500/30 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -200,28 +248,84 @@
       </div>
     </section>
 
-    <!-- COLUMNA 2 (CENTRO): Prompt Maestro Ensamblado + Enlaces Directos a Modelos de IA -->
-    <section aria-label="Prompt Maestro y Modelos IA" class="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-studio-border bg-studio-bg p-4 sm:p-5 flex flex-col gap-4 lg:h-[calc(100vh-3.5rem)] lg:sticky lg:top-14 overflow-y-auto">
+    <!-- COLUMNA 2 (CENTRO): Workspace (Prompt Maestro / Carrusel / Kit de Publicación) + Enlaces a IA -->
+    <section aria-label="Prompt Maestro, Kit de Publicación y Modelos IA" class="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-studio-border bg-studio-bg p-4 sm:p-5 flex flex-col gap-4 lg:h-[calc(100vh-3.5rem)] lg:sticky lg:top-14 overflow-y-auto">
 
-      <!-- Caja Superior: Visor Único del Prompt Maestro -->
+      <!-- Caja Superior: Visor Dual (Prompt de Diseño vs Kit de Publicación Multicanal) -->
       <div class="bg-studio-panel border border-studio-border rounded-2xl p-3.5 flex flex-col gap-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <i data-lucide="file-text" class="w-4 h-4 text-cyan-400"></i>
-            <h2 class="text-xs sm:text-sm font-bold text-white">Prompt Maestro Ensamblado</h2>
+
+        <!-- Pestañas Superiores del Área Central -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 p-1 rounded-xl bg-studio-bg border border-studio-border flex-1 min-w-[240px]">
+            <button type="button" id="btn-workspace-prompt"
+              class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Prompt de Diseño</span>
+            </button>
+            <button type="button" id="btn-workspace-kit"
+              class="flex-1 py-1.5 px-3 rounded-lg text-xs font-medium text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
+              <span>Kit de Publicación</span>
+            </button>
           </div>
-          <button type="button" id="btn-toggle-ref-preview" class="hidden px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-[11px] font-medium transition items-center gap-1">
-            <i data-lucide="eye" class="w-3 h-3"></i>
-            <span>Ver ejemplo del estilo</span>
-          </button>
+
+          <div class="flex items-center gap-1.5">
+            <span id="viewer-meta-counter" class="text-[10px] font-mono text-slate-400 px-2 py-1 rounded-lg bg-studio-bg border border-studio-border">
+              0 caracteres
+            </span>
+            <button type="button" id="btn-toggle-ref-preview" class="hidden px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-[11px] font-medium transition items-center gap-1">
+              <i data-lucide="eye" class="w-3 h-3"></i>
+              <span>Ejemplo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Navegación por Lámina (Visible en Modo Carrusel + Pestaña Prompt) -->
+        <div id="carousel-slides-nav" class="hidden p-2.5 rounded-xl bg-studio-card border border-purple-500/30 space-y-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <button type="button" id="btn-prev-slide" title="Lámina anterior"
+              class="p-1 rounded-lg bg-studio-bg hover:bg-slate-800 text-slate-300 border border-studio-border transition shrink-0">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+            </button>
+            <div id="carousel-slides-pills" class="flex items-center gap-1.5 overflow-x-auto flex-1 py-0.5"></div>
+            <button type="button" id="btn-next-slide" title="Siguiente lámina"
+              class="p-1 rounded-lg bg-studio-bg hover:bg-slate-800 text-slate-300 border border-studio-border transition shrink-0">
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <p id="carousel-slide-summary" class="text-[11px] text-slate-300 leading-snug truncate"></p>
+        </div>
+
+        <!-- Barra de Canales del Kit de Publicación Multicanal (Visible en Pestaña Kit) -->
+        <div id="kit-channels-bar" class="hidden p-2 rounded-xl bg-studio-card border border-emerald-500/30 space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-kit-linkedin"
+              class="flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 flex items-center justify-center gap-1.5 transition shadow-sm">
+              <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+              <span>Post LinkedIn</span>
+            </button>
+            <button type="button" id="btn-kit-email"
+              class="flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-medium bg-studio-bg text-slate-400 hover:text-white border border-studio-border flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+              <span>Correo Interno</span>
+            </button>
+            <button type="button" id="btn-kit-whatsapp"
+              class="flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-medium bg-studio-bg text-slate-400 hover:text-white border border-studio-border flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+              <span>WhatsApp / Teams</span>
+            </button>
+          </div>
+          <p class="text-[10px] text-emerald-300/80">
+            Textos listos para difundir tu infografía o carrusel, adaptados automáticamente a tu tono, idioma y autoría.
+          </p>
         </div>
 
         <pre id="center-code-viewer" class="h-52 p-3 rounded-xl bg-[#070A0F] border border-studio-border font-mono text-[11px] text-slate-200 overflow-auto leading-relaxed whitespace-pre-wrap"></pre>
 
-        <!-- CTA Principal: Copiar Prompt Maestro -->
+        <!-- CTA Principal Dinámico -->
         <button type="button" id="btn-copy-center" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-300 hover:from-cyan-300 hover:to-teal-200 text-slate-950 font-extrabold text-xs sm:text-sm tracking-wide uppercase cyan-glow flex items-center justify-center gap-2 transition active:scale-[0.99]">
           <i data-lucide="copy-check" class="w-4 h-4"></i>
-          <span>COPIAR PROMPT MAESTRO</span>
+          <span id="cta-copy-main-label">COPIAR PROMPT MAESTRO</span>
         </button>
       </div>
 
@@ -232,7 +336,7 @@
             <i data-lucide="external-link" class="w-4 h-4 text-purple-400"></i>
             <div>
               <h3 class="text-xs sm:text-sm font-bold text-white">Generar Infografía en tu IA Logueada</h3>
-              <p class="text-[11px] text-slate-400">Al hacer clic se copia tu Prompt automáticamente y se abre tu cuenta activa</p>
+              <p class="text-[11px] text-slate-400">Al hacer clic se copia tu Prompt activo automáticamente y se abre tu cuenta iniciada</p>
             </div>
           </div>
         </div>
@@ -242,13 +346,13 @@
       </div>
     </section>
 
-    <!-- COLUMNA 3 (DERECHA): Catálogo Clasificado de 29 Estilos -->
+    <!-- COLUMNA 3 (DERECHA): Catálogo Clasificado Dinámico de Estilos -->
     <section id="right-catalog-panel" aria-label="Catálogo de estilos" class="lg:col-span-4 bg-studio-panel p-4 sm:p-5 flex flex-col gap-3.5 lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto relative">
       <div class="flex flex-col gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold text-white">Catálogo de Estilos Visuales (29)</h2>
-            <p class="text-[11px] text-cyan-400 font-medium">Selecciona la dirección visual para tu infografía</p>
+            <h2 id="catalog-styles-title" class="text-sm font-bold text-white">Catálogo de Estilos Visuales (29)</h2>
+            <p class="text-[11px] text-cyan-400 font-medium">Selecciona la dirección visual para tu infografía o carrusel</p>
           </div>
         </div>
 
@@ -294,6 +398,8 @@
   <script src="js/data/aiModels.js" defer></script>
   <script src="js/state/store.js" defer></script>
   <script src="js/services/contentSynthesizer.js" defer></script>
+  <script src="js/services/carouselPlanner.js" defer></script>
+  <script src="js/services/copyGenerator.js" defer></script>
   <script src="js/services/promptBuilder.js" defer></script>
   <script src="js/services/fileUtils.js" defer></script>
   <script src="js/ui/renderer.js" defer></script>

@@ -1,7 +1,8 @@
 /**
  * Capa de Presentación (UI Renderer).
- * Renderiza el catálogo de estilos, el indicador de saturación de texto,
- * la previsualización de la franja corporativa y los enlaces nativos a modelos IA.
+ * Gestiona el renderizado del catálogo dinámico, el selector de modalidad
+ * (Infografía Única vs Carrusel Multi-Lámina), el navegador de láminas
+ * y el Kit de Publicación Multicanal (LinkedIn, Correo y WhatsApp).
  * @namespace InfoStudio.UI
  */
 (function (App) {
@@ -36,6 +37,14 @@
     toastTimeout = setTimeout(() => {
       toast.classList.add('translate-y-20', 'opacity-0');
     }, 2800);
+  }
+
+  function updateDynamicStyleCounters() {
+    const count = App.Data.STYLES_DATA.length;
+    const headerBadge = document.getElementById('header-styles-count');
+    const catalogTitle = document.getElementById('catalog-styles-title');
+    if (headerBadge) headerBadge.textContent = `${count} Estilos Visuales`;
+    if (catalogTitle) catalogTitle.textContent = `Catálogo de Estilos Visuales (${count})`;
   }
 
   function renderStyleThumbnail(style) {
@@ -146,11 +155,6 @@
     refreshIcons();
   }
 
-  /**
-   * Renderiza enlaces HTML nativos (<a target="_blank" rel="noopener">) sin noreferrer
-   * ni parámetros forzados que invaliden cookies, para que el navegador utilice
-   * siempre las sesiones activas y logueadas del usuario.
-   */
   function renderAiModelsGrid() {
     const container = document.getElementById('ai-models-grid');
     if (!container) return;
@@ -186,12 +190,98 @@
     refreshIcons();
   }
 
-  function updateDensityIndicator(title, content) {
+  function updateDensityIndicator(title, content, state) {
     const badge = document.getElementById('density-badge');
     if (!badge || !App.ContentSynthesizer) return;
+
+    if (state && state.outputFormat === 'carousel') {
+      const items = App.CarouselPlanner.extractCleanItems(content);
+      const slidesCount =
+        state.carouselSlideCount === 'auto'
+          ? Math.max(3, Math.min(7, items.length + 2))
+          : Number(state.carouselSlideCount) || 4;
+      badge.textContent = `Carrusel (${slidesCount} láminas)`;
+      badge.className =
+        'text-[10px] font-mono px-2 py-0.5 rounded-full border transition bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
+      return;
+    }
+
     const info = App.ContentSynthesizer.analyzeDensity(title, content);
     badge.textContent = info.label;
     badge.className = `text-[10px] font-mono px-2 py-0.5 rounded-full border transition ${info.badgeClass}`;
+  }
+
+  function updateOutputFormatUI(state) {
+    const isCarousel = state.outputFormat === 'carousel';
+    const btnSingle = document.getElementById('btn-format-single');
+    const btnCarousel = document.getElementById('btn-format-carousel');
+    const carouselOptionsBox = document.getElementById('carousel-options-box');
+    const carouselSlidesNav = document.getElementById('carousel-slides-nav');
+
+    if (btnSingle && btnCarousel) {
+      btnSingle.className = !isCarousel
+        ? 'py-2 px-2.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 flex items-center justify-center gap-1.5 transition shadow-sm'
+        : 'py-2 px-2.5 rounded-xl text-xs font-medium bg-studio-bg text-slate-400 hover:text-white border border-studio-border flex items-center justify-center gap-1.5 transition';
+
+      btnCarousel.className = isCarousel
+        ? 'py-2 px-2.5 rounded-xl text-xs font-bold bg-purple-500/25 text-purple-200 border border-purple-400/60 flex items-center justify-center gap-1.5 transition shadow-sm'
+        : 'py-2 px-2.5 rounded-xl text-xs font-medium bg-studio-bg text-slate-400 hover:text-white border border-studio-border flex items-center justify-center gap-1.5 transition';
+    }
+
+    if (carouselOptionsBox) {
+      carouselOptionsBox.classList.toggle('hidden', !isCarousel);
+    }
+    if (carouselSlidesNav) {
+      carouselSlidesNav.classList.toggle(
+        'hidden',
+        !isCarousel || state.centerMainTab !== 'prompt'
+      );
+    }
+  }
+
+  function renderCarouselSlideTabs(plan, state) {
+    const navContainer = document.getElementById('carousel-slides-pills');
+    const summaryEl = document.getElementById('carousel-slide-summary');
+    if (!navContainer || !summaryEl) return;
+
+    const activeIdx =
+      state.activeSlideTab > plan.totalSlides ? 1 : state.activeSlideTab;
+
+    const pillsHtml = [
+      ...plan.slides.map((sl) => {
+        const isSelected = activeIdx === sl.slideNumber;
+        return `
+          <button type="button" data-slide-tab="${sl.slideNumber}"
+            class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition border ${
+              isSelected
+                ? 'bg-purple-500/25 text-purple-200 border-purple-400/60 shadow-sm'
+                : 'bg-studio-bg text-slate-400 hover:text-slate-200 border-studio-border'
+            }">
+            ${escapeHtml(sl.shortTabLabel)}
+          </button>`;
+      }),
+      `<button type="button" data-slide-tab="0"
+        class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition border ${
+          activeIdx === 0
+            ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/60 shadow-sm'
+            : 'bg-studio-bg text-slate-400 hover:text-slate-200 border-studio-border'
+        }" title="Ver un solo guion unificado con todas las láminas">
+        📋 Guion Completo (${plan.totalSlides})
+      </button>`,
+    ].join('');
+
+    navContainer.innerHTML = pillsHtml;
+
+    if (activeIdx === 0) {
+      summaryEl.innerHTML = `
+        <span class="text-cyan-300 font-semibold">Guion Completo (${plan.totalSlides} láminas):</span>
+        <span>Ideal para pegar en chats conversacionales (ChatGPT / Gemini) y pedir lámina por lámina manteniendo continuidad.</span>`;
+    } else {
+      const currentSlide = plan.slides[activeIdx - 1] || plan.slides[0];
+      summaryEl.innerHTML = `
+        <span class="text-purple-300 font-semibold">${escapeHtml(currentSlide.roleBadge)}:</span>
+        <span class="text-slate-300">"${escapeHtml(currentSlide.headline)}"</span>`;
+    }
   }
 
   function updateBannerPositionUI(state) {
@@ -249,10 +339,84 @@
     }
   }
 
-  function updatePromptViewer(state, formValues) {
+  function updateCenterWorkspace(state, formValues) {
+    const isPromptTab = state.centerMainTab === 'prompt';
+    const tabPromptBtn = document.getElementById('btn-workspace-prompt');
+    const tabKitBtn = document.getElementById('btn-workspace-kit');
+    const kitChannelsBar = document.getElementById('kit-channels-bar');
+    const carouselSlidesNav = document.getElementById('carousel-slides-nav');
     const viewer = document.getElementById('center-code-viewer');
-    if (!viewer) return;
-    viewer.textContent = App.PromptBuilder.buildMasterPrompt(formValues, state);
+    const ctaCopyLabel = document.getElementById('cta-copy-main-label');
+    const charCounterEl = document.getElementById('viewer-meta-counter');
+
+    if (tabPromptBtn && tabKitBtn) {
+      tabPromptBtn.className = isPromptTab
+        ? 'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 flex items-center justify-center gap-1.5 transition'
+        : 'flex-1 py-1.5 px-3 rounded-lg text-xs font-medium text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition';
+
+      tabKitBtn.className = !isPromptTab
+        ? 'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center justify-center gap-1.5 transition'
+        : 'flex-1 py-1.5 px-3 rounded-lg text-xs font-medium text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition';
+    }
+
+    if (isPromptTab) {
+      kitChannelsBar?.classList.add('hidden');
+      const isCarousel = state.outputFormat === 'carousel';
+      carouselSlidesNav?.classList.toggle('hidden', !isCarousel);
+
+      if (isCarousel) {
+        const plan = App.CarouselPlanner.buildCarouselPlan(formValues, state);
+        if (state.activeSlideTab > plan.totalSlides) {
+          App.Store.setActiveSlideTab(1);
+        }
+        renderCarouselSlideTabs(plan, state);
+
+        if (state.activeSlideTab === 0) {
+          ctaCopyLabel.textContent = `COPIAR GUION COMPLETO (${plan.totalSlides} LÁMINAS)`;
+        } else {
+          ctaCopyLabel.textContent = `COPIAR PROMPT DE LÁMINA ${state.activeSlideTab} DE ${plan.totalSlides}`;
+        }
+      } else {
+        ctaCopyLabel.textContent = 'COPIAR PROMPT MAESTRO';
+      }
+
+      const promptText = App.PromptBuilder.buildMasterPrompt(formValues, state);
+      viewer.textContent = promptText;
+      if (charCounterEl) {
+        charCounterEl.textContent = `${promptText.length} caracteres`;
+      }
+    } else {
+      // MODO KIT DE PUBLICACIÓN MULTICANAL
+      carouselSlidesNav?.classList.add('hidden');
+      kitChannelsBar?.classList.remove('hidden');
+
+      const kit = App.CopyGenerator.generatePublicationKit(formValues, state);
+      const activeChannel = state.activeKitChannel || 'linkedin';
+
+      ['linkedin', 'email', 'whatsapp'].forEach((ch) => {
+        const btn = document.getElementById(`btn-kit-${ch}`);
+        if (!btn) return;
+        const active = ch === activeChannel;
+        btn.className = active
+          ? 'flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 flex items-center justify-center gap-1.5 transition shadow-sm'
+          : 'flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-medium bg-studio-bg text-slate-400 hover:text-white border border-studio-border flex items-center justify-center gap-1.5 transition';
+      });
+
+      const channelLabels = {
+        linkedin: 'COPIAR POST PARA LINKEDIN',
+        email: 'COPIAR CORREO CORPORATIVO',
+        whatsapp: 'COPIAR MENSAJE WHATSAPP / TEAMS',
+      };
+
+      const outputCopy = kit[activeChannel] || kit.linkedin;
+      viewer.textContent = outputCopy;
+      ctaCopyLabel.textContent = channelLabels[activeChannel];
+
+      if (charCounterEl) {
+        const words = outputCopy.trim().split(/\s+/).filter(Boolean).length;
+        charCounterEl.textContent = `${words} palabras • ${outputCopy.length} caract.`;
+      }
+    }
   }
 
   function openLightbox(title, subtitle, imgUrl) {
@@ -271,13 +435,15 @@
     escapeHtml,
     refreshIcons,
     showToast,
+    updateDynamicStyleCounters,
     renderCategoryTabs,
     renderStylesGrid,
     renderAiModelsGrid,
     updateDensityIndicator,
+    updateOutputFormatUI,
     updateBannerPositionUI,
     updateActiveStyleCard,
-    updatePromptViewer,
+    updateCenterWorkspace,
     openLightbox,
     closeLightbox,
   };

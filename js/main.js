@@ -1,6 +1,7 @@
 /**
  * Controlador Principal de la Aplicación (Entry Point).
- * Conecta eventos delegados del DOM con el Store, ContentSynthesizer, PromptBuilder y UI.
+ * Conecta eventos delegados del DOM con el Store, ContentSynthesizer,
+ * CarouselPlanner, CopyGenerator, PromptBuilder y UI.
  * @namespace InfoStudio.Main
  */
 (function (App) {
@@ -23,15 +24,55 @@
   }
 
   function refreshAllOutputs() {
+    const state = App.Store.getState();
     const formValues = readFormValues();
-    App.UI.updateDensityIndicator(formValues.title, formValues.content);
-    App.UI.updatePromptViewer(App.Store.getState(), formValues);
+    App.UI.updateDensityIndicator(formValues.title, formValues.content, state);
+    App.UI.updateOutputFormatUI(state);
+    App.UI.updateCenterWorkspace(state, formValues);
   }
 
   function copyCurrentMasterPrompt(customMessage) {
-    const prompt = App.PromptBuilder.buildMasterPrompt(readFormValues(), App.Store.getState());
+    const state = App.Store.getState();
+    const formValues = readFormValues();
+    const prompt = App.PromptBuilder.buildMasterPrompt(formValues, state);
     App.FileUtils.copyToClipboard(prompt);
-    App.UI.showToast(customMessage || 'Prompt Maestro copiado al portapapeles');
+
+    if (customMessage) {
+      App.UI.showToast(customMessage);
+      return;
+    }
+
+    if (state.outputFormat === 'carousel') {
+      const plan = App.CarouselPlanner.buildCarouselPlan(formValues, state);
+      const label =
+        state.activeSlideTab === 0
+          ? `Guion Completo (${plan.totalSlides} láminas) copiado al portapapeles`
+          : `Prompt de Lámina ${state.activeSlideTab}/${plan.totalSlides} copiado al portapapeles`;
+      App.UI.showToast(label);
+    } else {
+      App.UI.showToast('Prompt Maestro copiado al portapapeles');
+    }
+  }
+
+  function copyActiveCenterContent() {
+    const state = App.Store.getState();
+    if (state.centerMainTab === 'prompt') {
+      copyCurrentMasterPrompt();
+      return;
+    }
+
+    const formValues = readFormValues();
+    const kit = App.CopyGenerator.generatePublicationKit(formValues, state);
+    const channel = state.activeKitChannel || 'linkedin';
+    const textToCopy = kit[channel] || kit.linkedin;
+    App.FileUtils.copyToClipboard(textToCopy);
+
+    const toastLabels = {
+      linkedin: 'Post para LinkedIn copiado al portapapeles',
+      email: 'Correo corporativo copiado al portapapeles',
+      whatsapp: 'Mensaje para WhatsApp / Teams copiado al portapapeles',
+    };
+    App.UI.showToast(toastLabels[channel] || 'Texto copiado al portapapeles');
   }
 
   function handleSynthesizeContent() {
@@ -45,7 +86,6 @@
       return;
     }
 
-    // Guardar respaldo para poder deshacer con un clic
     previousDraftBackup = {
       title: titleEl.value,
       subtitle: subtitleEl.value,
@@ -77,7 +117,76 @@
   }
 
   function bindEventListeners() {
-    // 1. Pestañas de categoría del catálogo
+    // 1. Selector de Formato de Salida: Infografía Única vs Carrusel Multi-Lámina
+    document.getElementById('btn-format-single')?.addEventListener('click', () => {
+      App.Store.setOutputFormat('single');
+      refreshAllOutputs();
+      App.UI.showToast('Modo activado: Infografía Única');
+    });
+
+    document.getElementById('btn-format-carousel')?.addEventListener('click', () => {
+      App.Store.setOutputFormat('carousel');
+      App.Store.setCenterMainTab('prompt');
+      refreshAllOutputs();
+      App.UI.showToast('Modo activado: Carrusel Multi-Lámina con continuidad visual');
+    });
+
+    document.getElementById('select-carousel-count')?.addEventListener('change', (e) => {
+      App.Store.setCarouselSlideCount(e.target.value);
+      refreshAllOutputs();
+    });
+
+    document.getElementById('select-carousel-banner-mode')?.addEventListener('change', (e) => {
+      App.Store.setCarouselBannerMode(e.target.value);
+      refreshAllOutputs();
+    });
+
+    // 2. Pestañas del Área Central: Prompt de Diseño vs Kit de Publicación Multicanal
+    document.getElementById('btn-workspace-prompt')?.addEventListener('click', () => {
+      App.Store.setCenterMainTab('prompt');
+      refreshAllOutputs();
+    });
+
+    document.getElementById('btn-workspace-kit')?.addEventListener('click', () => {
+      App.Store.setCenterMainTab('kit');
+      refreshAllOutputs();
+    });
+
+    // 3. Navegación entre Láminas del Carrusel (Píldoras + Anterior/Siguiente)
+    document.getElementById('carousel-slides-pills')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-slide-tab]');
+      if (!btn) return;
+      App.Store.setActiveSlideTab(Number(btn.getAttribute('data-slide-tab')));
+      refreshAllOutputs();
+    });
+
+    document.getElementById('btn-prev-slide')?.addEventListener('click', () => {
+      const state = App.Store.getState();
+      const plan = App.CarouselPlanner.buildCarouselPlan(readFormValues(), state);
+      const current = state.activeSlideTab;
+      const prev = current <= 0 ? plan.totalSlides : current === 1 ? 0 : current - 1;
+      App.Store.setActiveSlideTab(prev);
+      refreshAllOutputs();
+    });
+
+    document.getElementById('btn-next-slide')?.addEventListener('click', () => {
+      const state = App.Store.getState();
+      const plan = App.CarouselPlanner.buildCarouselPlan(readFormValues(), state);
+      const current = state.activeSlideTab;
+      const next = current === 0 ? 1 : current >= plan.totalSlides ? 0 : current + 1;
+      App.Store.setActiveSlideTab(next);
+      refreshAllOutputs();
+    });
+
+    // 4. Canales del Kit de Publicación (LinkedIn, Correo, WhatsApp/Teams)
+    ['linkedin', 'email', 'whatsapp'].forEach((channel) => {
+      document.getElementById(`btn-kit-${channel}`)?.addEventListener('click', () => {
+        App.Store.setActiveKitChannel(channel);
+        refreshAllOutputs();
+      });
+    });
+
+    // 5. Pestañas de categoría del catálogo
     document.getElementById('category-tabs').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-category]');
       if (!btn) return;
@@ -87,7 +196,7 @@
       App.UI.renderStylesGrid(state);
     });
 
-    // 2. Selección de estilo o apertura de Lightbox de ejemplo
+    // 6. Selección de estilo o apertura de Lightbox de ejemplo
     document.getElementById('styles-grid').addEventListener('click', (e) => {
       const lightboxBtn = e.target.closest('[data-lightbox-id]');
       if (lightboxBtn) {
@@ -113,7 +222,7 @@
       refreshAllOutputs();
     });
 
-    // 3. Ubicación y descarga de la Franja Corporativa Fija (picks.jpg)
+    // 7. Ubicación y descarga de la Franja Corporativa Fija (banner_corporativo.jpg)
     document.getElementById('btn-banner-top').addEventListener('click', () => {
       App.Store.setBannerPosition('superior');
       App.UI.updateBannerPositionUI(App.Store.getState());
@@ -133,11 +242,11 @@
       App.UI.showToast('Descargando banner corporativo (banner_corporativo.jpg)');
     });
 
-    // 4. Sintetizador de información anti-saturación
+    // 8. Sintetizador de información anti-saturación
     document.getElementById('btn-synthesize-content').addEventListener('click', handleSynthesizeContent);
     document.getElementById('btn-undo-synthesize').addEventListener('click', handleUndoSynthesize);
 
-    // 5. Campos de formulario en vivo (incluyendo Autoría persistente)
+    // 9. Campos de formulario en vivo (incluyendo Autoría persistente)
     [
       'input-title',
       'input-subtitle',
@@ -161,26 +270,31 @@
       el.addEventListener('change', refreshAllOutputs);
     });
 
-    // 6. Botones de Copiar Prompt Maestro
-    document.getElementById('btn-copy-center').addEventListener('click', () => {
-      copyCurrentMasterPrompt('Prompt Maestro copiado al portapapeles');
-    });
+    // 10. Botones de Copiar (Centro adaptable al tab activo + Izquierda Prompt directo)
+    document.getElementById('btn-copy-center').addEventListener('click', copyActiveCenterContent);
 
     document.getElementById('btn-copy-prompt-left').addEventListener('click', () => {
-      copyCurrentMasterPrompt('Prompt Maestro copiado al portapapeles');
+      copyCurrentMasterPrompt();
     });
 
-    // 7. Clic sobre enlaces nativos <a> de modelos de IA:
+    // 11. Clic sobre enlaces nativos <a> de modelos de IA:
     // NO usamos preventDefault(), permitiendo que el navegador abra la pestaña con las cookies
-    // y cuentas ya iniciadas del usuario, mientras copiamos el Prompt de forma síncrona.
+    // y cuentas ya iniciadas del usuario, mientras copiamos el Prompt activo de forma síncrona.
     document.getElementById('ai-models-grid').addEventListener('click', (e) => {
       const link = e.target.closest('[data-ai-model-name]');
       if (!link) return;
       const modelName = link.getAttribute('data-ai-model-name');
-      copyCurrentMasterPrompt(`Prompt copiado. Pégalo (Ctrl+V) en tu cuenta de ${modelName}`);
+      const state = App.Store.getState();
+      const slideHint =
+        state.outputFormat === 'carousel'
+          ? state.activeSlideTab === 0
+            ? 'Guion Completo copiado'
+            : `Prompt Lámina ${state.activeSlideTab} copiado`
+          : 'Prompt copiado';
+      copyCurrentMasterPrompt(`${slideHint}. Pégalo (Ctrl+V) en tu cuenta de ${modelName}`);
     });
 
-    // 8. Limpiar campos y buscador de estilos
+    // 12. Limpiar campos y buscador de estilos
     document.getElementById('btn-clear').addEventListener('click', () => {
       document.getElementById('input-title').value = '';
       document.getElementById('input-subtitle').value = '';
@@ -197,7 +311,7 @@
       App.UI.renderStylesGrid(App.Store.getState());
     });
 
-    // 9. Modal Lightbox
+    // 13. Modal Lightbox
     document.getElementById('btn-close-lightbox').addEventListener('click', App.UI.closeLightbox);
     document.getElementById('lightbox-modal').addEventListener('click', (e) => {
       if (e.target.id === 'lightbox-modal') App.UI.closeLightbox();
@@ -216,7 +330,6 @@
   }
 
   function init() {
-    // Recuperar autoría guardada previamente para comodidad del usuario
     try {
       const savedAuthor = localStorage.getItem(AUTHOR_STORAGE_KEY);
       const authorEl = document.getElementById('input-author');
@@ -226,6 +339,7 @@
     } catch (_err) {}
 
     const state = App.Store.getState();
+    App.UI.updateDynamicStyleCounters();
     App.UI.updateActiveStyleCard(state.selectedStyle);
     App.UI.updateBannerPositionUI(state);
     App.UI.renderCategoryTabs(state);
