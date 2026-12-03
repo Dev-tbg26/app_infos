@@ -372,7 +372,7 @@
         renderCarouselSlideTabs(plan, state);
 
         if (state.activeSlideTab === 0) {
-          ctaCopyLabel.textContent = `COPIAR GUION COMPLETO (${plan.totalSlides} LÁMINAS)`;
+          ctaCopyLabel.textContent = `COPIAR GUION`;
         } else {
           ctaCopyLabel.textContent = `COPIAR PROMPT DE LÁMINA ${state.activeSlideTab} DE ${plan.totalSlides}`;
         }
