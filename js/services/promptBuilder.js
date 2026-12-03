@@ -143,9 +143,7 @@ ${buildArtDirectionBlock(s, cleanStructure)}
         ? `\n[FIRMA DE AUTORÍA EN LÁMINA DE CIERRE]\n- Incluye con elegancia editorial el crédito: "Elaborado por: ${author}".\n`
         : '';
 
-    const bannerBlock = slide.includeCorporateBanner
-      ? `\n${buildBannerBlock(s.display_name, isTopBanner)}\n`
-      : `\n[LIMPIEZA DE LÁMINA INTERMEDIA]\n- Esta es una lámina intermedia de desarrollo (${slide.slideNumber}/${slide.totalSlides}): mantén los bordes despejados y limpios para dar máximo aire a la ilustración central.\n`;
+    const bannerBlock = `\n[SIN FRANJA CORPORATIVA EN LÁMINAS INDIVIDUALES]\n- Esta es una lámina individual del carrusel (${slide.slideNumber}/${slide.totalSlides}): NO incluyas la franja corporativa aquí; mantén los bordes despejados y limpios para dar máximo aire al diseño.\n`;
 
     return `Actúa como un Director de Arte Senior especializado en Carruseles Editoriales de Alto Impacto.
 Diseña la LÁMINA ${slide.slideNumber} DE ${slide.totalSlides} de un carrusel secuencial coherente, en proporción exacta ${ratio}.
@@ -198,11 +196,12 @@ ${buildArtDirectionBlock(s, cleanStructure)}
                 .map((pt) => (pt.body ? `     • ${pt.heading}: ${pt.body}` : `     • ${pt.heading}`))
                 .join('\n')
             : '     • Escena de portada de alto impacto visual sin texto secundario denso.';
-        const bannerNote = sl.includeCorporateBanner
-          ? `   - Integrar Franja Corporativa (TribOil, CONEXPET, CONSHORAMA, Turcónagro) en la ${
+        const isLastSlide = sl.slideNumber === sl.totalSlides;
+        const bannerNote = isLastSlide
+          ? `   - Integrar Franja Corporativa ("banner_corporativo.jpg": TribOil, CONEXPET, CONSHORAMA, Turcónagro) ÚNICAMENTE en esta última lámina de cierre en la ${
               isTopBanner ? 'PARTE SUPERIOR' : 'PARTE INFERIOR'
-            } adaptada al estilo "${s.display_name}".`
-          : '   - Sin franja corporativa en esta lámina intermedia para priorizar limpieza visual.';
+            }, adaptada al estilo "${s.display_name}" (cuando el usuario adjunte el banner manualmente).`
+          : '   - Sin franja corporativa en esta lámina para priorizar limpieza visual.';
         const authorNote =
           sl.includeAuthorCredit && author
             ? `\n   - Firma de cierre: "Elaborado por: ${author}".`
@@ -225,7 +224,7 @@ ${bannerNote}${authorNote}`;
       focusSubject ? `, mismo protagonista/foco ("${focusSubject}")` : ''
     } y misma familia tipográfica.
 3. Nivel gráfico: Equilibrado y Rico en Iconos y Detalles, con máximo 12-15 palabras por bloque y al menos 40% de aire limpio.
-4. La franja corporativa ("banner_corporativo.jpg": TribOil, CONEXPET, CONSHORAMA, Turcónagro) NUNCA debe pegarse como parche blanco rígido: adáptala al mismo trazo, fondo e iluminación del estilo "${s.display_name}".
+4. La franja corporativa ("banner_corporativo.jpg": TribOil, CONEXPET, CONSHORAMA, Turcónagro) se integra ÚNICAMENTE en la última lámina del guion (cuando el usuario la adjunte manualmente) y NUNCA debe pegarse como parche blanco rígido: adáptala al mismo trazo, fondo e iluminación del estilo "${s.display_name}".
 5. Prohibido escribir códigos hexadecimales o etiquetas meta dentro de las imágenes.
 
 [DIRECCIÓN DE ARTE GLOBAL DEL CARRUSEL: ${s.display_name}]

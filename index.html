@@ -58,11 +58,13 @@
 
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btn-format-single"
+            title="Genera una sola infografía completa con toda tu información sintetizada y la franja corporativa"
             class="py-2 px-2.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 flex items-center justify-center gap-1.5 transition shadow-sm">
             <i data-lucide="file-image" class="w-3.5 h-3.5"></i>
             <span>1 Infografía</span>
           </button>
           <button type="button" id="btn-format-carousel"
+            title="Divide tu contenido en múltiples láminas secuenciales (Portada, Desarrollo y Cierre) con continuidad visual"
             class="py-2 px-2.5 rounded-xl text-xs font-medium bg-studio-bg text-slate-400 hover:text-white border border-studio-border flex items-center justify-center gap-1.5 transition">
             <i data-lucide="gallery-horizontal-end" class="w-3.5 h-3.5"></i>
             <span>Carrusel</span>
@@ -71,28 +73,19 @@
 
         <!-- Opciones exclusivas cuando se elige Carrusel Multi-Lámina -->
         <div id="carousel-options-box" class="hidden pt-2 border-t border-studio-border space-y-2">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="select-carousel-count" class="block text-[10px] font-medium text-slate-300 mb-1">Nº de Láminas</label>
-              <select id="select-carousel-count" class="w-full px-2 py-1.5 rounded-lg bg-studio-bg border border-studio-border text-[11px] text-white focus:outline-none focus:border-purple-400 transition">
-                <option value="auto" selected>Auto (según puntos)</option>
-                <option value="3">3 láminas</option>
-                <option value="4">4 láminas</option>
-                <option value="5">5 láminas</option>
-                <option value="6">6 láminas</option>
-                <option value="7">7 láminas</option>
-              </select>
-            </div>
-            <div>
-              <label for="select-carousel-banner-mode" class="block text-[10px] font-medium text-slate-300 mb-1">Banner en Carrusel</label>
-              <select id="select-carousel-banner-mode" class="w-full px-2 py-1.5 rounded-lg bg-studio-bg border border-studio-border text-[11px] text-white focus:outline-none focus:border-purple-400 transition">
-                <option value="edges" selected>Portada y Cierre</option>
-                <option value="all">Todas las láminas</option>
-              </select>
-            </div>
+          <div>
+            <label for="select-carousel-count" class="block text-[10px] font-medium text-slate-300 mb-1">Nº de Láminas</label>
+            <select id="select-carousel-count" title="Elige cuántas láminas tendrá tu carrusel o déjalo en Automático según tus puntos" class="w-full px-2 py-1.5 rounded-lg bg-studio-bg border border-studio-border text-[11px] text-white focus:outline-none focus:border-purple-400 transition">
+              <option value="auto" selected>Auto (según puntos)</option>
+              <option value="3">3 láminas</option>
+              <option value="4">4 láminas</option>
+              <option value="5">5 láminas</option>
+              <option value="6">6 láminas</option>
+              <option value="7">7 láminas</option>
+            </select>
           </div>
           <p class="text-[10px] text-purple-200/80 leading-snug">
-            Divide tus puntos en Portada Gancho + Desarrollo limpio (1 idea/lámina) + Cierre con Autoría y continuidad visual.
+            Las láminas individuales se generan limpias sin banner. El banner corporativo se incluye únicamente en el <strong>Guion Completo</strong> para que lo adjuntes en la última lámina.
           </p>
         </div>
       </div>
@@ -205,11 +198,13 @@
           <!-- Selector Superior vs Inferior -->
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="btn-banner-top"
+              title="Ubica la franja corporativa en la parte superior de la infografía (o en la última lámina del Guion Completo)"
               class="py-1.5 px-2.5 rounded-lg text-[11px] font-medium bg-studio-panel text-slate-400 hover:text-white border border-studio-border flex items-center justify-center gap-1.5 transition">
               <i data-lucide="panel-top" class="w-3.5 h-3.5"></i>
               <span>Parte Superior</span>
             </button>
             <button type="button" id="btn-banner-bottom"
+              title="Ubica la franja corporativa en la parte inferior / pie de la infografía (o en la última lámina del Guion Completo)"
               class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 flex items-center justify-center gap-1.5 transition shadow-sm">
               <i data-lucide="panel-bottom" class="w-3.5 h-3.5"></i>
               <span>Parte Inferior</span>
@@ -221,6 +216,7 @@
 
           <!-- Botón de Descarga de la Franja Corporativa dentro de esta sección -->
           <button type="button" id="btn-download-corporate-banner"
+            title="Descarga la imagen banner_corporativo.jpg para adjuntarla en tu IA"
             class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 hover:text-cyan-200 text-[11px] font-semibold border border-cyan-500/30 flex items-center justify-center gap-1.5 transition">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span>Descargar Banner Corporativo</span>
@@ -258,11 +254,13 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-1.5 p-1 rounded-xl bg-studio-bg border border-studio-border flex-1 min-w-[240px]">
             <button type="button" id="btn-workspace-prompt"
+              title="Visualiza y copia el Prompt Maestro listo para generar tu infografía o carrusel"
               class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 flex items-center justify-center gap-1.5 transition">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
               <span>Prompt de Diseño</span>
             </button>
             <button type="button" id="btn-workspace-kit"
+              title="Genera textos listos para publicar en LinkedIn, Correo Interno o WhatsApp / Teams"
               class="flex-1 py-1.5 px-3 rounded-lg text-xs font-medium text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition">
               <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
               <span>Kit de Publicación</span>
@@ -300,16 +298,19 @@
         <div id="kit-channels-bar" class="hidden p-2 rounded-xl bg-studio-card border border-emerald-500/30 space-y-1.5">
           <div class="flex items-center gap-1.5">
             <button type="button" id="btn-kit-linkedin"
+              title="Genera un post optimizado para LinkedIn con gancho, viñetas, CTA y hashtags"
               class="flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 flex items-center justify-center gap-1.5 transition shadow-sm">
               <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
               <span>Post LinkedIn</span>
             </button>
             <button type="button" id="btn-kit-email"
+              title="Genera un comunicado formal con Asunto y firma listo para enviar por correo"
               class="flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-medium bg-studio-bg text-slate-400 hover:text-white border border-studio-border flex items-center justify-center gap-1.5 transition">
               <i data-lucide="mail" class="w-3.5 h-3.5"></i>
               <span>Correo Interno</span>
             </button>
             <button type="button" id="btn-kit-whatsapp"
+              title="Genera un mensaje breve con negritas nativas para WhatsApp o Microsoft Teams"
               class="flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-medium bg-studio-bg text-slate-400 hover:text-white border border-studio-border flex items-center justify-center gap-1.5 transition">
               <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
               <span>WhatsApp / Teams</span>

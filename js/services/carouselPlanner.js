@@ -112,7 +112,6 @@
 
     const bodySlideCount = totalSlides - 2;
     const buckets = distributeItemsIntoBuckets(items, bodySlideCount);
-    const includeBannerEverywhere = activeState.carouselBannerMode === 'all';
 
     const slides = [];
 
@@ -127,7 +126,7 @@
       subheadline: subtitle || 'Desliza para descubrir las claves principales',
       points: [],
       hasSwipeCue: true,
-      includeCorporateBanner: true,
+      includeCorporateBanner: false,
       includeAuthorCredit: false,
       visualDirective:
         'Composición de PORTADA HERO de máximo impacto visual: el título principal domina con jerarquía monumental, acompañado de una gran escena central protagonista limpia, indicador sutil de deslizar ("Desliza →" / "1/' +
@@ -153,7 +152,7 @@
         subheadline: '',
         points: bucketItems,
         hasSwipeCue: true,
-        includeCorporateBanner: includeBannerEverywhere,
+        includeCorporateBanner: false,
         includeAuthorCredit: false,
         visualDirective:
           bucketItems.length === 1
@@ -177,9 +176,9 @@
         body: '',
       })),
       hasSwipeCue: false,
-      includeCorporateBanner: true,
+      includeCorporateBanner: false,
       includeAuthorCredit: true,
-      visualDirective: `Lámina de CIERRE EJECUTIVO Y SÍNTESIS ("${totalSlides}/${totalSlides}"): recapitulación visual ultra-limpia mediante checklist o insignias con los ${summaryTakeaways.length} titulares clave (solo titulares cortos, sin párrafos), remate visual memorable, firma de autoría destacada con elegancia y protagonismo institucional de la franja corporativa.`,
+      visualDirective: `Lámina de CIERRE EJECUTIVO Y SÍNTESIS ("${totalSlides}/${totalSlides}"): recapitulación visual ultra-limpia mediante checklist o insignias con los ${summaryTakeaways.length} titulares clave (solo titulares cortos, sin párrafos), remate visual memorable y firma de autoría destacada con elegancia.`,
     });
 
     return {
