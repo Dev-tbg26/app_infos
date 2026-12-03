@@ -175,8 +175,9 @@ ${buildArtDirectionBlock(s, cleanStructure)}
   }
 
   /**
-   * Construye un Guion Maestro Completo con las N láminas estructuradas
-   * para pegarlo en un chat conversacional (Gemini / ChatGPT / Copilot) y pedir la secuencia.
+   * Construye un Guion Maestro Compilado con las N láminas completas
+   * (dirección de arte, reglas del estilo, contenido exacto y restricciones),
+   * listo para pegar en un chat conversacional (Gemini / ChatGPT / Copilot).
    */
   function buildFullCarouselScriptPrompt(plan, formValues, activeState) {
     const author = (formValues.author || '').trim();
@@ -187,53 +188,68 @@ ${buildArtDirectionBlock(s, cleanStructure)}
     const s = activeState.selectedStyle;
     const p = s.color_palette;
     const isTopBanner = activeState.bannerPosition === 'superior';
+    const ratioGuide = RATIO_GUIDELINES[ratio] || RATIO_GUIDELINES['1:1'];
+    const toneGuide = TONE_GUIDELINES[tone] || TONE_GUIDELINES['Corporativo / Ejecutivo'];
+    const cleanStructure = sanitizeStructureForRatio(s.layout_and_composition.structure_type);
 
-    const slidesBreakdown = plan.slides
+    const focusLine = focusSubject
+      ? `- Foco / Personaje Principal constante en toda la serie: "${focusSubject}" (mismo diseño, vestimenta y técnica en las ${plan.totalSlides} láminas).`
+      : `- Consistencia de personajes e iconos: mantén exactamente el mismo trazo, grosor de línea e iluminación de "${s.display_name}" en las ${plan.totalSlides} láminas.`;
+
+    const compiledSlides = plan.slides
       .map((sl) => {
+        const isLastSlide = sl.slideNumber === sl.totalSlides;
         const pts =
           sl.points.length > 0
             ? sl.points
-                .map((pt) => (pt.body ? `     • ${pt.heading}: ${pt.body}` : `     • ${pt.heading}`))
+                .map((pt) => (pt.body ? `     • "${pt.heading}": ${pt.body}` : `     • "${pt.heading}"`))
                 .join('\n')
-            : '     • Escena de portada de alto impacto visual sin texto secundario denso.';
-        const isLastSlide = sl.slideNumber === sl.totalSlides;
-        const bannerNote = isLastSlide
-          ? `   - Integrar Franja Corporativa ("banner_corporativo.jpg": TribOil, CONEXPET, CONSHORAMA, Turcónagro) ÚNICAMENTE en esta última lámina de cierre en la ${
+            : '     • Escena protagonista de portada de alto impacto visual sin bloques densos de texto.';
+
+        const paginationCue = sl.hasSwipeCue
+          ? `Insignia "${sl.slideNumber}/${sl.totalSlides}" + flecha sutil de avance ("→")`
+          : `Insignia final "${sl.slideNumber}/${sl.totalSlides}"`;
+
+        const bannerSpec = isLastSlide
+          ? `   - Franja Corporativa (SOLO EN ESTA LÁMINA FINAL): Integra "banner_corporativo.jpg" (TribOil, CONEXPET, CONSHORAMA, Turcónagro) en la ${
               isTopBanner ? 'PARTE SUPERIOR' : 'PARTE INFERIOR'
-            }, adaptada al estilo "${s.display_name}" (cuando el usuario adjunte el banner manualmente).`
-          : '   - Sin franja corporativa en esta lámina para priorizar limpieza visual.';
-        const authorNote =
+            }, adaptada camaleónicamente al estilo "${s.display_name}" (sin recuadro blanco rígido).`
+          : '   - Franja Corporativa: NO incluir en esta lámina; mantener bordes despejados.';
+
+        const authorSpec =
           sl.includeAuthorCredit && author
-            ? `\n   - Firma de cierre: "Elaborado por: ${author}".`
+            ? `\n   - Firma de Autoría: "Elaborado por: ${author}" integrada con elegancia editorial.`
             : '';
 
-        return `▶ LÁMINA ${sl.slideNumber}/${sl.totalSlides} (${sl.roleBadge}):
-   - Titular: "${sl.headline}"${sl.subheadline ? `\n   - Subtítulo: "${sl.subheadline}"` : ''}
-   - Enfoque visual: ${sl.visualDirective}
-   - Contenido sintetizado:
+        return `==================================================
+▶ LÁMINA ${sl.slideNumber} DE ${sl.totalSlides} — ${sl.roleBadge.toUpperCase()}
+==================================================
+   - Titular protagonista: "${sl.headline}"${sl.subheadline ? `\n   - Subtítulo / Apoyo: "${sl.subheadline}"` : ''}
+   - Paginación visual: ${paginationCue}
+   - Composición y objetivo: ${sl.visualDirective}
+   - Contenido exacto a representar (máx. 12-15 palabras por bloque, 100% en ${lang}):
 ${pts}
-${bannerNote}${authorNote}`;
+${bannerSpec}${authorSpec}`;
       })
       .join('\n\n');
 
-    return `Actúa como un Director de Arte Senior. Vamos a diseñar un CARRUSEL COHERENTE DE ${plan.totalSlides} LÁMINAS INDIVIDUALES en proporción ${ratio} e idioma ${lang} (Tono: ${tone}).
+    return `Actúa como un Director de Arte Senior. Vamos a generar un CARRUSEL COHERENTE DE ${plan.totalSlides} IMÁGENES INDEPENDIENTES en proporción exacta ${ratio} e idioma ${lang}.
+${ratioGuide}
 
-[REGLAS DE CONTINUIDAD Y ANTI-SATURACIÓN PARA TODAS LAS LÁMINAS]
-1. Genera CADA LÁMINA como una imagen independiente de alta resolución (empieza generando la Lámina 1/${plan.totalSlides} y continúa en orden hasta la ${plan.totalSlides}/${plan.totalSlides}).
-2. Mantén 100% de consistencia visual en las ${plan.totalSlides} imágenes: mismo estilo "${s.display_name}", misma paleta (${p.background}, ${p.primary}, ${p.secondary}, ${p.accent})${
-      focusSubject ? `, mismo protagonista/foco ("${focusSubject}")` : ''
-    } y misma familia tipográfica.
-3. Nivel gráfico: Equilibrado y Rico en Iconos y Detalles, con máximo 12-15 palabras por bloque y al menos 40% de aire limpio.
-4. La franja corporativa ("banner_corporativo.jpg": TribOil, CONEXPET, CONSHORAMA, Turcónagro) se integra ÚNICAMENTE en la última lámina del guion (cuando el usuario la adjunte manualmente) y NUNCA debe pegarse como parche blanco rígido: adáptala al mismo trazo, fondo e iluminación del estilo "${s.display_name}".
-5. Prohibido escribir códigos hexadecimales o etiquetas meta dentro de las imágenes.
+[INSTRUCCIONES DE EJECUCIÓN SECUENCIAL — MUY IMPORTANTE]
+1. NO mezcles todas las láminas en una sola imagen ni hagas un collage.
+2. Genera CADA LÁMINA como una imagen individual de alta resolución, empezando por la LÁMINA 1/${plan.totalSlides} y continuando en orden hasta la LÁMINA ${plan.totalSlides}/${plan.totalSlides}.
+3. Tono de comunicación (${tone}): ${toneGuide}
+${focusLine}
+4. Carga gráfica: Equilibrada y Rica en Iconos y Detalles, con al menos 40% de aire limpio y CERO párrafos largos.
 
-[DIRECCIÓN DE ARTE GLOBAL DEL CARRUSEL: ${s.display_name}]
-- Concepto: ${s.visual_concept}
-- Tipografía: ${s.typography.heading_style} | ${s.typography.body_style}
-- Gráficos y Texturas: ${s.graphic_elements.illustrations_or_icons}. ${s.graphic_elements.textures_and_effects}
+${buildArtDirectionBlock(s, cleanStructure)}
 
-[ESTRUCTURA LÁMINA POR LÁMINA (${plan.totalSlides} SLIDES)]
-${slidesBreakdown}`;
+[GUION COMPILADO DE LAS ${plan.totalSlides} LÁMINAS]
+${compiledSlides}
+
+[RESTRICCIONES NEGATIVAS ESTRICTAS — NO ESCRIBIR EN NINGUNA IMAGEN]
+- NO escribas códigos hexadecimales (${p.primary}, ${p.accent}), ni etiquetas meta del prompt ("Titular protagonista:", "LÁMINA 1 DE ${plan.totalSlides}"), ni texto inventado o ilegible.`;
   }
 
   /**
